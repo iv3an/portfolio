@@ -21,7 +21,7 @@ if not exist "node_modules\.bin\next.cmd" (
     exit /b 1
   )
 )
-echo Once the server is ready, open http://127.0.0.1:3100
+echo Once the server is ready, open http://127.0.0.1:3228
 echo Keep this window open while viewing. Press Ctrl+C to stop.
-call npm.cmd run dev -- --hostname 127.0.0.1 --port 3100
+call npm.cmd run dev -- --webpack --hostname 127.0.0.1 --port 3228
 if errorlevel 1 pause

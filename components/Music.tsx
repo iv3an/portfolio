@@ -8,7 +8,8 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import { Play, Pause } from "lucide-react";
+import "./player.css";
+import { Play, Pause, Square, Volume2, VolumeX } from "lucide-react";
 const Music = createContext<{
   audio: RefObject<HTMLAudioElement | null>;
   sound: boolean;
@@ -41,7 +42,7 @@ export function MusicProvider({ children }: { children: ReactNode }) {
       <audio
         ref={audio}
         preload="metadata"
-        src="/mrs-magic.mp3"
+        src="/reflections.mp3"
         onPlay={() => setSound(true)}
         onPause={() => setSound(false)}
         onEnded={() => setSound(false)}
@@ -56,45 +57,66 @@ export function MusicProvider({ children }: { children: ReactNode }) {
 }
 export function Listening() {
   const { audio, sound, soundError, toggleSound } = useMusic();
+  const [muted, mute] = useState(false);
   return (
-    <div className="listening" data-playing={sound}>
-      <div className="music-label">Listening to</div>
-      <div className="flex items-center gap-4">
-        <button
-          className="record"
-          type="button"
-          aria-label={sound ? "Pause Mrs Magic" : "Play Mrs Magic"}
-          onClick={toggleSound}
-        >
-          {sound ? (
-            <Pause size={17} fill="currentColor" />
-          ) : (
-            <Play size={17} fill="currentColor" />
-          )}
-        </button>
-        <div className="track">
-          <div className="flex items-center gap-2">
-            <strong>Mrs Magic</strong>
-            <span>· Piano Glow</span>
-            <span className="equalizer" aria-hidden="true">
-              {[9, 17, 12, 19, 8].map((h, i) => (
-                <i
-                  key={i}
-                  style={{ height: h, animationDelay: -i * 0.34 + "s" }}
-                />
-              ))}
-            </span>
+    <section className="player" aria-label="Music player" data-on={sound}>
+      <div className="deck">
+        <div className="song">
+          <div className="cover" aria-hidden="true" />
+          <div className="credits">
+            <strong>
+              Reflections{" "}
+              <span className="levels" aria-hidden="true">
+                <i />
+                <i />
+                <i />
+                <i />
+              </span>
+            </strong>
+            <small>The Neighbourhood</small>
           </div>
-          {soundError ? (
-            <small role="status">Audio unavailable</small>
-          ) : (
-            <Seek audio={audio} />
-          )}
+          <button
+            onClick={() => {
+              audio.current!.muted = !muted;
+              mute(!muted);
+            }}
+            aria-label={muted ? "Unmute" : "Mute"}
+          >
+            {muted ? <VolumeX size={18} /> : <Volume2 size={18} />}
+          </button>
+          <button
+            aria-label="Stop and rewind"
+            onClick={() => {
+              const a = audio.current!;
+              a.pause();
+              a.currentTime = 0;
+            }}
+          >
+            <Square size={12} fill="currentColor" />
+          </button>
+          <button
+            aria-label={sound ? "Pause Reflections" : "Play Reflections"}
+            className="musicPlay"
+            onClick={toggleSound}
+          >
+            {sound ? (
+              <Pause size={18} fill="currentColor" />
+            ) : (
+              <Play size={18} fill="currentColor" />
+            )}
+          </button>
         </div>
+        {soundError ? (
+          <small role="status">Audio unavailable</small>
+        ) : (
+          <Seek audio={audio} />
+        )}
       </div>
-    </div>
+    </section>
   );
 }
+const clock = (v: number) =>
+  Math.floor(v / 60) + ":" + String(Math.floor(v % 60)).padStart(2, "0");
 function Seek({ audio }: { audio: RefObject<HTMLAudioElement | null> }) {
   const [time, setTime] = useState(0),
     [duration, setDuration] = useState(0);
@@ -113,20 +135,27 @@ function Seek({ audio }: { audio: RefObject<HTMLAudioElement | null> }) {
     };
   }, [audio]);
   return (
-    <input
-      type="range"
-      aria-label="Song position"
-      min={0}
-      max={duration || 1}
-      step={0.1}
-      disabled={!duration}
-      style={{
-        backgroundImage: `linear-gradient(90deg,var(--yellow) ${(100 * time) / (duration || 1)}%,#c9d4ed 0)`,
-      }}
-      value={time}
-      onChange={(e) => {
-        setTime((audio.current!.currentTime = e.target.valueAsNumber));
-      }}
-    />
+    <div className="waveSeek">
+      <span>{clock(time)}</span>
+      <div className="rail">
+        <div
+          className="elapsed"
+          style={{ width: (100 * time) / (duration || 1) + "%" }}
+        />
+        <input
+          type="range"
+          aria-label="Song position"
+          aria-valuetext={clock(time)}
+          max={duration || 1}
+          step={0.1}
+          value={time}
+          disabled={!duration}
+          onChange={(e) =>
+            setTime((audio.current!.currentTime = e.target.valueAsNumber))
+          }
+        />
+      </div>
+      <span>{duration ? clock(duration) : "–:––"}</span>
+    </div>
   );
 }

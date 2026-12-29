@@ -3,6 +3,7 @@ import "@fontsource-variable/dm-sans";
 import "@fontsource-variable/caveat";
 import "@fontsource-variable/shantell-sans";
 import "./globals.css";
+import "./edition.css";
 import { profile } from "../content";
 
 export const metadata: Metadata = {
